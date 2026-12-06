@@ -31,6 +31,8 @@
 #else
 #    include <unistd.h>
 #    include <arpa/inet.h>
+#    include <netinet/in.h>
+#    include <netinet/tcp.h>
 #    include <sys/socket.h>
 #    include <errno.h>
 #endif
@@ -1980,6 +1982,12 @@ gdbstub_server_thread(void *priv)
         client->socket = accept(gdbstub_socket, (struct sockaddr *) &client->addr, &sl);
         if (client->socket < 0)
             break;
+
+        /* Send each reply at once. Every packet is a small write that waits for
+           the client's acknowledgement, so with Nagle's algorithm each one sat
+           out a delayed ACK (about 40 ms on Linux). */
+        int nodelay = 1;
+        setsockopt(client->socket, IPPROTO_TCP, TCP_NODELAY, (const char *) &nodelay, sizeof(nodelay));
 
         /* Add to client list. */
         thread_wait_mutex(client_list_mutex);
