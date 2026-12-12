@@ -968,6 +968,8 @@ pci_writew(uint16_t port, uint16_t val, UNUSED(void *priv))
     } else {
         /* Aligned access, still split because we cheat. */
         switch (port) {
+            case 0xcf8:
+            case 0xcfa:
             case 0xcfc:
             case 0xcfe:
             case 0xc000 ... 0xcffe:
@@ -1115,6 +1117,8 @@ pci_readw(uint16_t port, UNUSED(void *priv))
     } else {
         /* Aligned access, still split because we cheat. */
         switch (port) {
+            case 0xcf8:
+            case 0xcfa:
             case 0xcfc:
             case 0xcfe:
             case 0xc000 ... 0xcffe:
