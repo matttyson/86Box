@@ -651,6 +651,8 @@ serial_write(uint16_t addr, uint8_t val, void *priv)
                 timer_on_auto(&dev->transmit_timer, dev->transmit_period);
                 dev->transmit_enabled |= 1; /* Start moving. */
                 fifo_write_evt(val, dev->xmit_fifo);
+                /* That cleared the THRE interrupt: the IIR must not show it any more. */
+                serial_update_ints(dev);
             } else if (!dev->fifo_enabled) {
                 /* Indicate THR is no longer empty. */
                 dev->lsr &= 0x9f;
